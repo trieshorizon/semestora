@@ -1,0 +1,19 @@
+{
+  "name": "Semestora",
+  "short_name": "Semestora",
+  "description": "Your personal academic performance and semester planning workspace.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b1c21",
+  "theme_color": "#10252b",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

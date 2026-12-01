@@ -1,0 +1,1078 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#09151a" />
+    <meta
+      name="description"
+      content="Semestora — a private academic workspace for GPA calculations, grade scenarios, exam countdowns and study focus."
+    />
+    <title>Semestora</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=2" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <canvas id="waterCanvas" aria-hidden="true"></canvas>
+    <div class="ambient ambient-one" aria-hidden="true"></div>
+    <div class="ambient ambient-two" aria-hidden="true"></div>
+
+    <div class="app-shell">
+      <header class="topbar">
+        <a
+          class="brand"
+          href="#home"
+          aria-label="Semestora home"
+          data-nav="home"
+        >
+          <span class="brand-symbol" aria-hidden="true">
+            <svg viewBox="0 0 44 44">
+              <path d="M34 8H18L8 18l13 7h14L23 36H8" />
+            </svg>
+          </span>
+          <span>Semestora</span>
+        </a>
+
+        <nav class="main-nav" aria-label="Main navigation">
+          <button class="nav-link active" data-view="home" type="button">
+            Overview
+          </button>
+          <button class="nav-link" data-view="calculator" type="button">
+            Calculator
+          </button>
+          <button class="nav-link" data-view="lab" type="button">
+            Grade lab
+          </button>
+          <button class="nav-link" data-view="planner" type="button">
+            Planner
+          </button>
+          <button class="nav-link" data-view="exams" type="button">
+            Exams <span class="nav-count" id="navExamCount">0</span>
+          </button>
+          <button class="nav-link" data-view="insights" type="button">
+            Insights
+          </button>
+        </nav>
+
+        <div class="header-tools">
+          <label class="theme-select-wrap" title="Theme preference">
+            <span class="sr-only">Theme preference</span>
+            <select
+              id="themeMode"
+              class="theme-select"
+              aria-label="Theme preference"
+            >
+              <option value="auto">Auto</option>
+              <option value="day">Day</option>
+              <option value="night">Night</option>
+            </select>
+          </label>
+          <button
+            class="icon-button"
+            id="settingsButton"
+            type="button"
+            aria-label="Open settings"
+            title="Settings"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="3" />
+              <path
+                d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.7 2.94-.08-.03a1.7 1.7 0 0 0-1.82.37l-.06.06h-3.4l-.02-.09a1.7 1.7 0 0 0-1.34-1.25l-.09-.02-1.7-2.94.06-.07a1.7 1.7 0 0 0 .1-1.87l-.05-.08v-3.4l.08-.03a1.7 1.7 0 0 0 1.24-1.34l.02-.09 2.94-1.7.07.06a1.7 1.7 0 0 0 1.87.1l.08-.05h3.4l.03.08a1.7 1.7 0 0 0 1.34 1.24l.09.02 1.7 2.94-.06.07a1.7 1.7 0 0 0-.1 1.87l.05.08v.9z"
+                transform="translate(-3 -3) scale(1.12)"
+              />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <main>
+        <!-- OVERVIEW -->
+        <section
+          class="view active"
+          id="homeView"
+          aria-labelledby="homeHeading"
+        >
+          <div class="hero-grid">
+            <div class="hero-copy-block">
+              <div class="eyebrow">
+                <span class="eyebrow-dot"></span> YOUR PERSONAL ACADEMIC SPACE
+              </div>
+              <h1 id="homeHeading">
+                Make progress<br /><em>feel effortless.</em>
+              </h1>
+              <p class="hero-description">
+                One calm place to understand your grades, prepare for what’s
+                next, and keep moving forward.
+              </p>
+              <div class="hero-actions">
+                <button
+                  class="button button-primary"
+                  type="button"
+                  data-go="calculator"
+                >
+                  Calculate GPA <span aria-hidden="true">↗</span>
+                </button>
+                <button
+                  class="button button-ghost"
+                  type="button"
+                  data-go="exams"
+                >
+                  View exam schedule <span aria-hidden="true">→</span>
+                </button>
+                <button
+                  class="button button-ghost install-button"
+                  id="installAppButton"
+                  type="button"
+                  hidden
+                >
+                  Install Semestora ↓
+                </button>
+              </div>
+            </div>
+            <div
+              class="hero-visual"
+              aria-label="Abstract flowing water graphic"
+            >
+              <div class="orb orb-large"></div>
+              <div class="orb orb-small"></div>
+              <div class="hero-orbit orbit-one"></div>
+              <div class="hero-orbit orbit-two"></div>
+              <div class="hero-visual-caption">
+                <span>01 / CLARITY</span
+                ><span>Progress, in your own rhythm</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-topline">
+            <div>
+              <span class="eyebrow-number">YOUR SNAPSHOT</span>
+              <h2>At a glance</h2>
+            </div>
+            <span class="live-label"><i></i> Updated on this device</span>
+          </div>
+          <div class="metric-grid">
+            <article class="metric-card metric-main">
+              <div class="metric-head">
+                <span>Latest CGPA</span><span class="metric-mark">↗</span>
+              </div>
+              <strong id="homeCgpa">—</strong>
+              <div class="metric-foot" id="homeCgpaFoot">
+                Save a cumulative result to see it here
+              </div>
+              <div class="metric-spark" aria-hidden="true">
+                <svg viewBox="0 0 180 45">
+                  <path
+                    d="M0 36 C20 35 24 25 43 29 S70 33 86 20 S117 27 135 12 S159 16 180 4"
+                  />
+                </svg>
+              </div>
+            </article>
+            <article class="metric-card">
+              <div class="metric-head">
+                <span>Last semester GPA</span><span class="metric-icon">◌</span>
+              </div>
+              <strong id="homeSgpa">—</strong>
+              <div class="metric-foot" id="homeSgpaFoot">
+                No saved semester yet
+              </div>
+            </article>
+            <article class="metric-card">
+              <div class="metric-head">
+                <span>Credits recorded</span><span class="metric-icon">▤</span>
+              </div>
+              <strong id="homeCredits">0</strong>
+              <div class="metric-foot">Across your saved semesters</div>
+            </article>
+            <article class="metric-card">
+              <div class="metric-head">
+                <span>Exams ahead</span><span class="metric-icon">◷</span>
+              </div>
+              <strong id="homeExams">0</strong>
+              <div class="metric-foot" id="homeExamFoot">No upcoming exams</div>
+            </article>
+          </div>
+
+          <div class="home-grid">
+            <section class="surface-card next-exam-widget">
+              <div class="card-heading">
+                <div>
+                  <span class="eyebrow-number">UP NEXT</span>
+                  <h3>Keep your next date in sight</h3>
+                </div>
+                <button class="subtle-link" type="button" data-go="exams">
+                  All exams ↗
+                </button>
+              </div>
+              <div id="homeNextExam" class="next-exam-empty">
+                <span class="empty-orbit">◷</span>
+                <div>
+                  <strong>Your schedule is open.</strong>
+                  <p>Add an exam to start a live countdown.</p>
+                </div>
+              </div>
+            </section>
+            <section class="surface-card focus-widget">
+              <div class="card-heading">
+                <div>
+                  <span class="eyebrow-number">FOCUS SPACE</span>
+                  <h3>A little progress, daily</h3>
+                </div>
+                <div class="focus-badges">
+                  <span class="streak-badge" id="focusStreak">0 day streak</span
+                  ><span class="focus-status" id="focusStatus">READY</span>
+                </div>
+              </div>
+              <div class="focus-summary">
+                <div class="focus-ring" id="focusRing">
+                  <div>
+                    <strong id="focusDisplay">25:00</strong
+                    ><span id="focusModeLabel">MIN FOCUS</span>
+                  </div>
+                </div>
+                <div class="focus-side">
+                  <strong id="focusToday">0 min</strong
+                  ><span>focused today</span>
+                  <div class="focus-target">
+                    <div id="focusTargetFill"></div>
+                  </div>
+                  <small id="focusTargetLabel">0 of 120 min daily goal</small>
+                </div>
+              </div>
+              <div class="focus-controls">
+                <button
+                  class="button button-primary"
+                  id="focusStart"
+                  type="button"
+                >
+                  Start session</button
+                ><button
+                  class="button button-ghost small-button"
+                  id="focusReset"
+                  type="button"
+                >
+                  Reset</button
+                ><select
+                  id="focusDuration"
+                  class="compact-select"
+                  aria-label="Focus session length"
+                >
+                  <option value="25">25 min</option>
+                  <option value="50">50 min</option>
+                  <option value="90">90 min</option>
+                </select>
+              </div>
+            </section>
+          </div>
+
+          <section class="quick-tools-section">
+            <div class="section-topline">
+              <div>
+                <span class="eyebrow-number">YOUR TOOLKIT</span>
+                <h2>Pick up where you left off</h2>
+              </div>
+            </div>
+            <div class="quick-tools">
+              <button class="quick-tool" type="button" data-go="calculator">
+                <span class="quick-icon">∑</span
+                ><span
+                  ><strong>GPA calculator</strong
+                  ><small>Work out a semester result</small></span
+                ><b>↗</b></button
+              ><button class="quick-tool" type="button" data-go="lab">
+                <span class="quick-icon">⌁</span
+                ><span
+                  ><strong>Grade lab</strong
+                  ><small>Try different grade outcomes</small></span
+                ><b>↗</b></button
+              ><button class="quick-tool" type="button" data-go="planner">
+                <span class="quick-icon">◎</span
+                ><span
+                  ><strong>Target planner</strong
+                  ><small>Plan your route to a goal</small></span
+                ><b>↗</b></button
+              ><button class="quick-tool" type="button" data-go="insights">
+                <span class="quick-icon">⌗</span
+                ><span
+                  ><strong>Insights</strong
+                  ><small>See your academic patterns</small></span
+                ><b>↗</b>
+              </button>
+            </div>
+          </section>
+        </section>
+
+        <!-- CALCULATOR -->
+        <section
+          class="view"
+          id="calculatorView"
+          aria-labelledby="calculatorHeading"
+        >
+          <div class="view-heading">
+            <div>
+              <span class="eyebrow-number">01 / CALCULATOR</span>
+              <h1 id="calculatorHeading">Every credit <em>counts.</em></h1>
+              <p>
+                Build a semester from your courses, credits and grade points.
+              </p>
+            </div>
+            <div class="heading-chip">LIVE CALCULATION <i></i></div>
+          </div>
+          <div class="calculator-layout">
+            <section class="surface-card calculator-card">
+              <div class="card-heading">
+                <div>
+                  <span class="eyebrow-number">SEMESTER DETAILS</span>
+                  <h2>Course breakdown</h2>
+                </div>
+                <label class="scale-picker"
+                  ><span>GRADE SCALE</span
+                  ><select id="scalePreset">
+                    <option value="four">Scale 4.0</option>
+                    <option value="five">Scale 5.0</option>
+                    <option value="custom">Custom</option>
+                  </select></label
+                >
+              </div>
+              <div class="field-row semester-row">
+                <label for="semesterName">Semester name</label
+                ><input
+                  id="semesterName"
+                  maxlength="60"
+                  placeholder="e.g. Semester 3"
+                  class="text-input"
+                />
+              </div>
+              <div class="table-scroll">
+                <table class="course-table">
+                  <thead>
+                    <tr>
+                      <th>COURSE</th>
+                      <th>CREDITS</th>
+                      <th>GRADE</th>
+                      <th>QUALITY POINTS</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody id="courseRows"></tbody>
+                </table>
+              </div>
+              <div class="table-bottom">
+                <button id="addCourse" class="add-line-button" type="button">
+                  ＋ Add course</button
+                ><span>Weighted by credit hours</span>
+              </div>
+              <details class="grade-editor">
+                <summary>Adjust grade-point scale <span>+</span></summary>
+                <p class="helper-note">
+                  Edit the grade labels and points to match your institution’s
+                  official policy.
+                </p>
+                <div id="gradeScaleEditor" class="grade-editor-grid"></div>
+                <button id="addGrade" class="add-line-button" type="button">
+                  ＋ Add grade
+                </button>
+              </details>
+              <div class="previous-toggle">
+                <div>
+                  <strong>Include previous academic record</strong>
+                  <p>Calculate your updated cumulative CGPA.</p>
+                </div>
+                <label class="switch"
+                  ><input id="includePrevious" type="checkbox" /><span></span
+                ></label>
+              </div>
+              <div id="previousFields" class="previous-fields" hidden>
+                <label
+                  >Previous CGPA<input
+                    id="previousCgpa"
+                    class="text-input"
+                    type="number"
+                    min="0"
+                    max="10"
+                    step="0.01"
+                    placeholder="3.40" /></label
+                ><label
+                  >Credits completed<input
+                    id="completedCredits"
+                    class="text-input"
+                    type="number"
+                    min="0"
+                    step="0.5"
+                    placeholder="45"
+                /></label>
+              </div>
+              <div class="action-row">
+                <button
+                  class="button button-ghost"
+                  id="clearCourses"
+                  type="button"
+                >
+                  Clear
+                </button>
+                <div>
+                  <button
+                    class="button button-ghost"
+                    id="printResult"
+                    type="button"
+                  >
+                    Print result</button
+                  ><button
+                    class="button button-primary"
+                    id="saveSemester"
+                    type="button"
+                  >
+                    Save semester ↗
+                  </button>
+                </div>
+              </div>
+              <div
+                id="calculatorMessage"
+                class="inline-message"
+                role="status"
+                aria-live="polite"
+              ></div>
+            </section>
+            <aside class="calculator-aside">
+              <section class="result-card">
+                <div class="result-top">
+                  <span>SEMESTER GPA</span
+                  ><span class="result-pulse"><i></i> LIVE</span>
+                </div>
+                <div class="gpa-dial" id="gpaRing">
+                  <div class="gpa-dial-inner">
+                    <strong id="sgpaValue">—</strong
+                    ><span id="ringScale">OUT OF 4.00</span>
+                  </div>
+                </div>
+                <div class="result-breakdown">
+                  <div>
+                    <span>Total credits</span
+                    ><strong id="totalCredits">0.00</strong>
+                  </div>
+                  <div>
+                    <span>Quality points</span
+                    ><strong id="qualityPoints">0.00</strong>
+                  </div>
+                </div>
+                <div id="cumulativeResult" class="cumulative-box" hidden>
+                  <span>UPDATED CGPA</span><strong id="cgpaValue">—</strong
+                  ><small id="cumulativeCaption"></small>
+                </div>
+                <p id="resultNote" class="result-note">
+                  Your result will appear here when you add courses.
+                </p>
+              </section>
+              <section class="surface-card formula-card">
+                <span class="eyebrow-number">THE METHOD</span>
+                <h3>Weighted, not averaged.</h3>
+                <p>Each course contributes according to its credit value.</p>
+                <div class="formula-line">
+                  Σ (credit × grade point) <span>÷</span> Σ credits
+                </div>
+              </section>
+            </aside>
+          </div>
+        </section>
+
+        <!-- GRADE LAB -->
+        <section class="view" id="labView" aria-labelledby="labHeading">
+          <div class="view-heading">
+            <div>
+              <span class="eyebrow-number">02 / WHAT-IF STUDIO</span>
+              <h1 id="labHeading">Explore the <em>possibilities.</em></h1>
+              <p>
+                Build grade scenarios before results arrive. See how each course
+                changes the outcome.
+              </p>
+            </div>
+            <div class="heading-chip">SCENARIO MODE <i></i></div>
+          </div>
+          <div class="lab-layout">
+            <section class="surface-card lab-editor">
+              <div class="card-heading">
+                <div>
+                  <span class="eyebrow-number">SCENARIO BUILDER</span>
+                  <h2>Try a different outcome</h2>
+                </div>
+                <button id="labAddCourse" class="add-line-button" type="button">
+                  ＋ Add course
+                </button>
+              </div>
+              <div class="field-row lab-field-row">
+                <label for="labName">Scenario name</label
+                ><input
+                  id="labName"
+                  class="text-input"
+                  maxlength="50"
+                  placeholder="e.g. Conservative estimate"
+                />
+              </div>
+              <div class="lab-projection-fields">
+                <label
+                  >Current CGPA (optional)<input
+                    id="labCurrentCgpa"
+                    class="text-input"
+                    type="number"
+                    min="0"
+                    max="10"
+                    step="0.01"
+                    placeholder="3.40" /></label
+                ><label
+                  >Credits already completed<input
+                    id="labCompletedCredits"
+                    class="text-input"
+                    type="number"
+                    min="0"
+                    step="0.5"
+                    placeholder="45"
+                /></label>
+                <p>
+                  Fill both to preview the cumulative CGPA after this scenario.
+                </p>
+              </div>
+              <div class="table-scroll">
+                <table class="course-table">
+                  <thead>
+                    <tr>
+                      <th>COURSE</th>
+                      <th>CREDITS</th>
+                      <th>ASSUMED GRADE</th>
+                      <th>POINTS</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody id="labRows"></tbody>
+                </table>
+              </div>
+              <div class="lab-actions">
+                <button id="labReset" class="button button-ghost" type="button">
+                  Reset scenario</button
+                ><button
+                  id="labSave"
+                  class="button button-primary"
+                  type="button"
+                >
+                  Save scenario
+                </button>
+              </div>
+              <div id="labMessage" class="inline-message" role="status"></div>
+            </section>
+            <aside class="lab-result-column">
+              <section class="result-card lab-result-card">
+                <span class="eyebrow-number">PROJECTED RESULT</span>
+                <div class="lab-gpa" id="labGpa">—</div>
+                <div class="lab-result-sub">PROJECTED SEMESTER GPA</div>
+                <div class="result-breakdown">
+                  <div>
+                    <span>Credits</span><strong id="labCredits">0.00</strong>
+                  </div>
+                  <div>
+                    <span>Quality points</span
+                    ><strong id="labPoints">0.00</strong>
+                  </div>
+                </div>
+                <div class="lab-projection" id="labProjection" hidden>
+                  <span>PROJECTED CUMULATIVE CGPA</span
+                  ><strong id="labCgpa">—</strong>
+                </div>
+                <p class="result-note">
+                  An estimate only. Change assumed grades to test other
+                  outcomes.
+                </p>
+              </section>
+              <section class="surface-card scenario-list-card">
+                <div class="card-heading">
+                  <div>
+                    <span class="eyebrow-number">YOUR IDEAS</span>
+                    <h3>Saved scenarios</h3>
+                  </div>
+                  <span class="quiet-count" id="scenarioCount">0</span>
+                </div>
+                <div id="scenarioList" class="scenario-list">
+                  <p class="empty-inline">Saved scenarios will appear here.</p>
+                </div>
+              </section>
+            </aside>
+          </div>
+        </section>
+
+        <!-- PLANNER -->
+        <section class="view" id="plannerView" aria-labelledby="plannerHeading">
+          <div class="view-heading">
+            <div>
+              <span class="eyebrow-number">03 / TARGET ENGINE</span>
+              <h1 id="plannerHeading">Give your goal <em>a route.</em></h1>
+              <p>Work backwards from the CGPA you want to reach.</p>
+            </div>
+            <div class="heading-chip">PLAN WITH PURPOSE</div>
+          </div>
+          <div class="planner-grid">
+            <section class="surface-card planner-card">
+              <div class="planner-letter">A</div>
+              <div class="eyebrow-number">LONG-TERM TARGET</div>
+              <h2>Degree target</h2>
+              <p class="card-description">
+                What average GPA do you need across your remaining credits?
+              </p>
+              <div class="planner-fields">
+                <label
+                  >Current CGPA<input
+                    class="text-input planner-input"
+                    id="planCurrentCgpa"
+                    type="number"
+                    min="0"
+                    max="10"
+                    step="0.01"
+                    placeholder="3.40" /></label
+                ><label
+                  >Credits completed<input
+                    class="text-input planner-input"
+                    id="planCompletedCredits"
+                    type="number"
+                    min="0"
+                    step="0.5"
+                    placeholder="45" /></label
+                ><label
+                  >Total degree credits<input
+                    class="text-input planner-input"
+                    id="planTotalCredits"
+                    type="number"
+                    min="0.5"
+                    step="0.5"
+                    placeholder="150" /></label
+                ><label
+                  >Target CGPA<input
+                    class="text-input planner-input"
+                    id="planTargetCgpa"
+                    type="number"
+                    min="0"
+                    max="10"
+                    step="0.01"
+                    placeholder="3.70"
+                /></label>
+              </div>
+              <div class="planner-output" id="degreePlanOutput">
+                <span>REQUIRED FUTURE AVERAGE</span><strong>—</strong>
+                <p>Enter your details to calculate the required average.</p>
+              </div>
+            </section>
+            <section class="surface-card planner-card">
+              <div class="planner-letter">B</div>
+              <div class="eyebrow-number">NEXT-SEMESTER TARGET</div>
+              <h2>One semester ahead</h2>
+              <p class="card-description">
+                What SGPA would move your CGPA to the target after one semester?
+              </p>
+              <div class="planner-fields">
+                <label
+                  >Current CGPA<input
+                    class="text-input planner-input"
+                    id="nextCurrentCgpa"
+                    type="number"
+                    min="0"
+                    max="10"
+                    step="0.01"
+                    placeholder="3.40" /></label
+                ><label
+                  >Credits completed<input
+                    class="text-input planner-input"
+                    id="nextCompletedCredits"
+                    type="number"
+                    min="0"
+                    step="0.5"
+                    placeholder="45" /></label
+                ><label
+                  >Next semester credits<input
+                    class="text-input planner-input"
+                    id="nextSemesterCredits"
+                    type="number"
+                    min="0.5"
+                    step="0.5"
+                    placeholder="18" /></label
+                ><label
+                  >Target CGPA<input
+                    class="text-input planner-input"
+                    id="nextTargetCgpa"
+                    type="number"
+                    min="0"
+                    max="10"
+                    step="0.01"
+                    placeholder="3.55"
+                /></label>
+              </div>
+              <div class="planner-output" id="nextPlanOutput">
+                <span>REQUIRED NEXT SGPA</span><strong>—</strong>
+                <p>Enter your details to calculate the required SGPA.</p>
+              </div>
+            </section>
+          </div>
+          <div class="planner-disclaimer">
+            <strong>Calculation note:</strong> These tools use a credit-weighted
+            formula and do not account for grade replacement, retakes, waivers
+            or special institution rules.
+          </div>
+        </section>
+
+        <!-- EXAMS -->
+        <section class="view" id="examsView" aria-labelledby="examsHeading">
+          <div class="view-heading">
+            <div>
+              <span class="eyebrow-number">04 / EXAM COMMAND</span>
+              <h1 id="examsHeading">Time is <em>yours.</em></h1>
+              <p>
+                Keep up to 15 exams in view. Edit your schedule as it changes.
+              </p>
+            </div>
+            <div class="exam-capacity">
+              <strong id="examCount">0 / 15</strong><span>EXAMS SCHEDULED</span>
+            </div>
+          </div>
+          <section class="next-exam-panel">
+            <div class="next-exam-main">
+              <span class="eyebrow-number"
+                ><i class="tiny-pulse"></i> NEXT UP</span
+              >
+              <h2 id="nextExamTitle">Your next challenge awaits.</h2>
+              <p id="nextExamMeta">Add an exam to begin a countdown.</p>
+              <div id="nextExamCountdown" class="countdown-units">
+                <div><strong>00</strong><span>DAYS</span></div>
+                <b>:</b>
+                <div><strong>00</strong><span>HOURS</span></div>
+                <b>:</b>
+                <div><strong>00</strong><span>MINUTES</span></div>
+                <b>:</b>
+                <div><strong>00</strong><span>SECONDS</span></div>
+              </div>
+            </div>
+            <div class="next-exam-side">
+              <strong id="examCapacityNumber">15</strong
+              ><span>AVAILABLE SLOTS</span>
+              <div class="capacity-track"><div id="examCapacityBar"></div></div>
+              <small id="examCapacityText">15 remaining</small>
+            </div>
+            <div class="water-blob" aria-hidden="true"></div>
+          </section>
+          <section class="surface-card exam-editor">
+            <div class="card-heading">
+              <div>
+                <span class="eyebrow-number">EXAM BUILDER</span>
+                <h2 id="examFormTitle">Add an examination</h2>
+                <p class="card-description">
+                  Add the date, start time and any preparation notes.
+                </p>
+              </div>
+              <span class="editor-capacity" id="examRemaining"
+                >15 slots left</span
+              >
+            </div>
+            <form id="examForm" autocomplete="off">
+              <input type="hidden" id="examEditId" />
+              <div class="exam-fields">
+                <label class="wide-field"
+                  >Exam / subject name *<input
+                    class="text-input"
+                    id="examName"
+                    type="text"
+                    maxlength="70"
+                    placeholder="e.g. Mechanics of Solids"
+                    required /></label
+                ><label
+                  >Exam date *<input
+                    class="text-input"
+                    id="examDate"
+                    type="date"
+                    required /></label
+                ><label
+                  >Start time *<input
+                    class="text-input"
+                    id="examTime"
+                    type="time"
+                    value="09:00"
+                    required /></label
+                ><label
+                  >Venue / room<input
+                    class="text-input"
+                    id="examLocation"
+                    type="text"
+                    maxlength="70"
+                    placeholder="Optional" /></label
+                ><label class="wide-field"
+                  >Preparation note<input
+                    class="text-input"
+                    id="examNotes"
+                    type="text"
+                    maxlength="180"
+                    placeholder="Topics to revise, things to bring, reminders..."
+                /></label>
+              </div>
+              <div class="form-actions">
+                <button
+                  class="button button-ghost"
+                  id="cancelExamEdit"
+                  type="button"
+                  hidden
+                >
+                  Cancel edit
+                </button>
+                <div>
+                  <span class="form-limit-note">Up to 15 saved exams</span
+                  ><button
+                    class="button button-primary"
+                    id="examSubmit"
+                    type="submit"
+                  >
+                    ＋ Add exam
+                  </button>
+                </div>
+              </div>
+              <div
+                id="examMessage"
+                class="inline-message"
+                role="status"
+                aria-live="polite"
+              ></div>
+            </form>
+          </section>
+          <div class="exam-list-heading">
+            <div>
+              <span class="eyebrow-number">YOUR SCHEDULE</span>
+              <h2>All examinations</h2>
+            </div>
+            <div class="exam-list-tools">
+              <span class="schedule-summary" id="examListStatus"
+                >Sorted by date</span
+              ><button
+                class="button button-ghost calendar-export"
+                id="exportCalendar"
+                type="button"
+              >
+                Export calendar ↗
+              </button>
+            </div>
+          </div>
+          <div id="examList" class="exam-list">
+            <div class="empty-state">
+              <span>◷</span><strong>Your schedule starts here.</strong>
+              <p>Add your first exam above.</p>
+            </div>
+          </div>
+          <p class="privacy-note">
+            Countdowns use your device’s local date and time. No location data
+            is needed to manage exams.
+          </p>
+        </section>
+
+        <!-- INSIGHTS -->
+        <section
+          class="view"
+          id="insightsView"
+          aria-labelledby="insightsHeading"
+        >
+          <div class="view-heading">
+            <div>
+              <span class="eyebrow-number">05 / ACADEMIC PICTURE</span>
+              <h1 id="insightsHeading">See your <em>trajectory.</em></h1>
+              <p>Turn saved semesters into a clearer view of your progress.</p>
+            </div>
+            <button
+              class="button button-ghost"
+              type="button"
+              data-go="calculator"
+            >
+              ＋ Add result
+            </button>
+          </div>
+          <div class="insight-metrics">
+            <article class="metric-card">
+              <span>SEMESTERS TRACKED</span
+              ><strong id="insightSemesters">0</strong
+              ><small>Saved academic records</small>
+            </article>
+            <article class="metric-card">
+              <span>BEST SGPA</span><strong id="insightBest">—</strong
+              ><small>Highest saved semester result</small>
+            </article>
+            <article class="metric-card">
+              <span>AVERAGE SGPA</span><strong id="insightAverage">—</strong
+              ><small>Across saved semesters</small>
+            </article>
+            <article class="metric-card">
+              <span>UPCOMING EXAMS</span><strong id="insightExams">0</strong
+              ><small>Still ahead on your schedule</small>
+            </article>
+          </div>
+          <section class="surface-card chart-card">
+            <div class="card-heading">
+              <div>
+                <span class="eyebrow-number">PERFORMANCE OVER TIME</span>
+                <h2>Your semester curve</h2>
+                <p class="card-description">
+                  Each point represents a saved semester GPA.
+                </p>
+              </div>
+              <span class="chart-unit">SGPA</span>
+            </div>
+            <div id="gpaChart" class="gpa-chart">
+              <div class="chart-empty">
+                Save a semester to create your progress chart.
+              </div>
+            </div>
+          </section>
+          <section class="insight-lower-grid">
+            <article class="surface-card insight-note-card">
+              <span class="eyebrow-number">A SMALL REMINDER</span>
+              <h3>Consistency is a strategy.</h3>
+              <p>
+                Your academic record is more useful when you update it after
+                every semester. Save your results, compare your scenarios and
+                set the next target.
+              </p>
+            </article>
+            <article class="surface-card insight-note-card">
+              <span class="eyebrow-number">DATA CONTROL</span>
+              <h3>Your data travels with you.</h3>
+              <p>
+                Export a complete backup whenever you need it. Your records stay
+                in this browser unless you choose to download or share a backup.
+              </p>
+              <div class="inline-actions">
+                <button
+                  id="backupData"
+                  class="button button-primary"
+                  type="button"
+                >
+                  Download backup</button
+                ><button
+                  id="exportCsv"
+                  class="button button-ghost"
+                  type="button"
+                >
+                  Export CSV</button
+                ><input
+                  id="restoreFile"
+                  type="file"
+                  accept="application/json,.json"
+                  hidden
+                /><button id="restoreData" class="text-action" type="button">
+                  Restore backup
+                </button>
+              </div>
+            </article>
+          </section>
+          <section class="surface-card history-panel">
+            <div class="card-heading">
+              <div>
+                <span class="eyebrow-number">SAVED RECORDS</span>
+                <h2>Semester history</h2>
+              </div>
+              <button
+                class="text-action danger-action"
+                id="clearHistory"
+                type="button"
+              >
+                Clear history
+              </button>
+            </div>
+            <div id="historyContent">
+              <div class="empty-state">
+                <span>＋</span><strong>No saved semesters yet.</strong>
+                <p>Your saved academic records will appear here.</p>
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <!-- SETTINGS DIALOG -->
+        <dialog id="settingsDialog" class="settings-dialog">
+          <div class="dialog-heading">
+            <div>
+              <span class="eyebrow-number">PREFERENCES</span>
+              <h2>Make it yours.</h2>
+            </div>
+            <button
+              class="icon-button"
+              id="closeSettings"
+              type="button"
+              aria-label="Close settings"
+            >
+              ×
+            </button>
+          </div>
+          <div class="setting-row">
+            <div>
+              <strong>Appearance</strong>
+              <p>
+                Auto follows your device’s local time. Day and Night can be
+                selected manually.
+              </p>
+            </div>
+            <select id="settingsThemeMode" class="theme-select">
+              <option value="auto">Automatic</option>
+              <option value="day">Day</option>
+              <option value="night">Night</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <div>
+              <strong>Sunrise and sunset</strong>
+              <p>
+                Optional: use your device position to calculate local daylight.
+                Coordinates are used in memory only, never sent to a server or
+                saved.
+              </p>
+            </div>
+            <button
+              class="button button-ghost"
+              id="enableSunrise"
+              type="button"
+            >
+              Enable
+            </button>
+          </div>
+          <p id="sunriseStatus" class="privacy-note">
+            Automatic theme currently follows local clock time.
+          </p>
+          <div class="setting-row">
+            <div>
+              <strong>Daily focus goal</strong>
+              <p>
+                Set how many minutes of focused study you want to complete each
+                day.
+              </p>
+            </div>
+            <input
+              id="focusGoalInput"
+              class="text-input goal-input"
+              type="number"
+              min="10"
+              max="600"
+              step="10"
+              value="120"
+            />
+          </div>
+          <div class="dialog-footer">
+            <button class="button button-ghost" id="dialogBackup" type="button">
+              Download backup</button
+            ><button
+              class="button button-primary"
+              id="closeSettingsDone"
+              type="button"
+            >
+              Done
+            </button>
+          </div>
+        </dialog>
+      </main>
+
+      <footer class="app-footer">
+        <a class="footer-brand" href="#home" data-nav="home">Semestora</a
+        ><span>Make progress at your own pace.</span
+        ><span>PRIVATE BY DESIGN</span>
+      </footer>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
